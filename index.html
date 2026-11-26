@@ -3,29 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#EEF1F4">
+<meta name="theme-color" content="#EDE5DA">
 <title>Ghé: đặt cà phê ở sảnh B</title>
 <meta name="description" content="Đặt cà phê mang đi ở sảnh B, 42 Lê Thánh Tôn. Chọn món, chọn giờ lấy, xuống sảnh là có ly.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232A44D4'/%3E%3Ctext x='16' y='22' font-family='sans-serif' font-weight='800' font-size='15' fill='white' text-anchor='middle'%3EG%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236B3E22'/%3E%3Ctext x='16' y='22' font-family='sans-serif' font-weight='800' font-size='15' fill='white' text-anchor='middle'%3EG%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Mulish:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg: #EEF1F4;        /* đá sảnh, xám lạnh nhạt */
-  --surface: #FFFFFF;
-  --sunk: #E3E7EC;
-  --ink: #18212C;
-  --muted: #5A6472;
-  --line: #D8DDE4;
-  --brand: #2A44D4;     /* ultramarine dịu, chỉ dùng cho hành động và thông tin chính */
-  --brand-soft: #E7EBFC;
-  --brand-ink: #1B2E9E;
-  --ready: #FFD84D;     /* chỉ dùng cho "sẵn sàng lấy" */
-  --brew: #18212C;
-  --ok: #1F7A4D;
+  --bg: #EDE5DA;        /* màu sữa */
+  --surface: #FFFDFA;
+  --sunk: #E4D9CB;
+  --ink: #2A1B12;       /* nâu cà phê đậm */
+  --muted: #6E5A4B;
+  --line: #DBCDBC;
+  --brand: #6B3E22;     /* nâu cà phê: nút, giá, trạng thái chọn */
+  --brand-soft: #F2E2CF;
+  --brand-ink: #55301A;
+  --hi: #6B3E22; --hi-ink: #FFFFFF;
+  --ready: #FFD84D;     /* chỉ dùng cho "sẵn sàng lấy", như cái kệ vàng */
+  --brew: #2A1B12;
+  --ok: #2F7A4A;
   --err: #B42318;
+  --glow1: rgba(255,226,180,.6); --glow2: rgba(150,95,60,.16); --stripe: rgba(255,244,225,.5);
   --r-lg: 22px; --r-md: 14px; --r-sm: 10px;
   --shadow: 0 1px 2px rgba(24,33,44,.06), 0 8px 24px -12px rgba(24,33,44,.18);
   --ease: cubic-bezier(.2,.8,.2,1);
@@ -48,6 +50,55 @@ h2 { font-size: 1.25rem; font-weight: 800; letter-spacing: -.01em; }
 p { margin: 0; }
 .muted { color: var(--muted); }
 .h-page { font-size: 1.5rem; font-weight: 800; letter-spacing: -.02em; }
+
+
+/* ------------------------------------------------ NỀN: nắng sớm qua vách kính sảnh */
+.bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--bg); }
+.bg__sun { position: absolute; width: 70vmax; height: 70vmax; right: -18vmax; top: -30vmax; border-radius: 50%; background: radial-gradient(closest-side, var(--glow1), transparent 70%); animation: sun 18s ease-in-out infinite alternate; }
+.bg__warm { position: absolute; width: 60vmax; height: 60vmax; left: -25vmax; bottom: -30vmax; border-radius: 50%; background: radial-gradient(closest-side, var(--glow2), transparent 70%); }
+.bg__blinds { position: absolute; inset: -20%; background: repeating-linear-gradient(115deg, transparent 0 46px, var(--stripe) 46px 120px); filter: blur(14px); mask-image: radial-gradient(ellipse 60% 55% at 78% 18%, #000 20%, transparent 75%); -webkit-mask-image: radial-gradient(ellipse 60% 55% at 78% 18%, #000 20%, transparent 75%); animation: blinds 40s linear infinite alternate; }
+.bg__grain { position: absolute; inset: 0; opacity: .32; mix-blend-mode: multiply; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5  0 0 0 0 .45  0 0 0 0 .4  0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.bg__mark { position: absolute; left: -2vw; bottom: -6vw; font-family: var(--f-d); font-weight: 700; font-size: 34vw; line-height: .8; letter-spacing: -.06em; color: transparent; -webkit-text-stroke: 1.5px var(--line); opacity: .7; user-select: none; }
+@keyframes sun { to { transform: translate(-6vmax, 4vmax) scale(1.08); } }
+@keyframes blinds { to { transform: translateX(-90px); } }
+body { background: transparent; }
+.top { background: color-mix(in srgb, var(--bg) 78%, transparent); }
+
+/* ------------------------------------------------ dải mở đầu tab Đặt ly */
+.hero { position: relative; display: grid; grid-template-columns: minmax(0,1fr) 38%; border-radius: 26px; overflow: hidden; background: var(--hi); color: var(--hi-ink); margin-bottom: 26px; box-shadow: var(--shadow); min-height: 230px; }
+.hero__txt { padding: 24px 22px; display: grid; align-content: space-between; gap: 18px; position: relative; z-index: 1; }
+.hero h1 { font-size: clamp(1.45rem, 1.1rem + 1.6vw, 2.3rem); font-weight: 800; letter-spacing: -.025em; line-height: 1.12; text-wrap: balance; }
+.hero p { opacity: .85; max-width: 44ch; font-size: .95rem; }
+.hero__stats { display: flex; flex-wrap: wrap; gap: 8px; }
+.hero__stats span { padding: 7px 12px; border-radius: 99px; background: color-mix(in srgb, var(--hi-ink) 12%, transparent); font-weight: 800; font-size: .84rem; }
+.hero__img { position: relative; }
+.hero__img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hero__img::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, var(--hi) 0%, color-mix(in srgb, var(--hi) 40%, transparent) 18%, transparent 45%); }
+.steam { position: absolute; z-index: 2; left: 52%; top: 26%; width: 40px; height: 70px; pointer-events: none; }
+.steam i { position: absolute; bottom: 0; width: 7px; height: 46px; border-radius: 8px; background: rgba(255,255,255,.75); filter: blur(5px); opacity: 0; animation: steam 3.6s ease-out infinite; }
+.steam i:nth-child(2) { left: 14px; animation-delay: 1.2s; } .steam i:nth-child(3) { left: 28px; animation-delay: 2.4s; }
+@keyframes steam { 0% { transform: translateY(10px) scaleY(.6); opacity: 0; } 30% { opacity: .9; } 100% { transform: translateY(-46px) translateX(6px) scaleY(1.2); opacity: 0; } }
+@media (max-width: 719px) { .hero { grid-template-columns: 1fr; } .hero__img { height: 170px; order: -1; } .hero__img::before { background: linear-gradient(0deg, var(--hi) 0%, transparent 45%); } }
+
+/* ------------------------------------------------ hiệu ứng */
+.menu li { animation: rise .55s var(--ease) both; animation-delay: calc(var(--i, 0) * 60ms + 120ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(18px) scale(.98); } }
+.dish__img { overflow: hidden; }
+.dish__img img { transition: transform .6s var(--ease); }
+.dish:hover .dish__img img { transform: scale(1.06); }
+.dish[aria-pressed="true"] .dish__body { background: var(--brand-soft); }
+.flyer { position: fixed; z-index: 80; border-radius: 16px; object-fit: cover; pointer-events: none; box-shadow: 0 12px 30px rgba(0,0,0,.25); }
+.badge.pop { animation: pop .5s var(--ease); }
+@keyframes pop { 40% { transform: scale(1.6); } }
+.ticket[data-s="ready"] .ticket__top { position: relative; overflow: hidden; }
+.ticket[data-s="ready"] .ticket__top::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.55) 50%, transparent 70%); transform: translateX(-100%); animation: shine 2.4s ease-in-out infinite; }
+@keyframes shine { 60%, 100% { transform: translateX(100%); } }
+.ticket[data-s="brew"] .track li:nth-child(2) i { background-image: linear-gradient(90deg, var(--brand) 0 40%, color-mix(in srgb, var(--brand) 45%, #fff) 50%, var(--brand) 60%); background-size: 200% 100%; animation: flow 1.2s linear infinite; }
+@keyframes flow { to { background-position: -200% 0; } }
+.btn, .fav__go { position: relative; overflow: hidden; }
+.ripple { position: absolute; border-radius: 50%; background: rgba(255,255,255,.45); transform: scale(0); animation: ripple .55s ease-out forwards; pointer-events: none; }
+@keyframes ripple { to { transform: scale(2.6); opacity: 0; } }
+.view-in { animation: vin .32s var(--ease); }
 
 /* ------------------------------------------------ thanh trên */
 .top { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid transparent; transition: border-color .2s; }
@@ -302,6 +353,7 @@ p { margin: 0; }
 </style>
 </head>
 <body>
+<div class="bg" aria-hidden="true"><div class="bg__warm"></div><div class="bg__sun"></div><div class="bg__blinds"></div><div class="bg__grain"></div><div class="bg__mark">Ghé</div></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-cup" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1.2 12.2a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8L6 8z"/><path d="M5 8h14"/><path d="M7 8l1-4h8l1 4"/></symbol>
   <symbol id="i-ticket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M9 2h6"/></symbol>
@@ -327,9 +379,13 @@ p { margin: 0; }
   <section class="view" id="v-dat" aria-labelledby="h-dat">
     <div class="layout">
       <div>
-        <div class="hello">
-          <h1 id="h-dat">Đặt trước khi vào thang máy, xuống là có ly.</h1>
-          <p>Sáu món, ly nào cũng xong trong 90 giây. Lấy ở kệ vàng cạnh thang máy số 3.</p>
+        <div class="hero">
+          <div class="hero__txt">
+            <div><h1 id="h-dat">Đặt trước khi vào thang máy, xuống là có ly.</h1>
+            <p style="margin-top:10px">Sáu món, ly nào cũng xong trong 90 giây. Lấy ở kệ vàng cạnh thang máy số 3.</p></div>
+            <p class="hero__stats"><span id="st-wait">Chờ 3 ly</span><span>Kệ vàng, sảnh B</span><span>6:30 đến 10:30</span></p>
+          </div>
+          <div class="hero__img" aria-hidden="true"><img alt="" src="https://images.unsplash.com/photo-1670404161009-29548c027d06?auto=format&fit=crop&w=900&q=72" width="900" height="900"><span class="steam"><i></i><i></i><i></i></span></div>
         </div>
         <div class="sec-h"><h2>Ly quen</h2><p>Một chạm là đặt</p></div>
         <div class="fav" id="fav"></div>
@@ -564,8 +620,8 @@ p { margin: 0; }
 
   /* ================= thực đơn */
   var menuEl = $("#menu");
-  menuEl.innerHTML = MENU.map(function (m) {
-    return '<li><button class="dish" type="button" data-id="' + m.id + '" aria-pressed="false" aria-label="' + m.name + ", " + m.price + " nghìn, xong sau " + m.sec + ' giây">' +
+  menuEl.innerHTML = MENU.map(function (m, i) {
+    return '<li style="--i:' + i + '"><button class="dish" type="button" data-id="' + m.id + '" aria-pressed="false" aria-label="' + m.name + ", " + m.price + " nghìn, xong sau " + m.sec + ' giây">' +
       '<div class="dish__img"><img alt="" loading="lazy" src="' + U(m.img, 600) + '" srcset="' + U(m.img, 400) + " 400w, " + U(m.img, 700) + ' 700w" sizes="(min-width:1024px) 260px, (min-width:720px) 30vw, 46vw" width="600" height="750"><span class="dish__time">' + m.sec + ' giây</span></div>' +
       '<div class="dish__body"><div class="dish__row"><span class="dish__name">' + m.name + '</span><span class="dish__price">' + m.price + 'k</span></div><span class="dish__note">' + m.note + "</span></div></button></li>";
   }).join("");
@@ -675,10 +731,35 @@ p { margin: 0; }
       favs.unshift({ id: o.id, size: o.size, ice: o.ice, sweet: o.sweet });
     }
     if ($("#opt-repeat").checked) repeats.unshift({ id: o.id, size: o.size, ice: o.ice, sweet: o.sweet, time: o.slot === "now" ? hm(Date.now() + 90000) : hm(o.t), on: true });
+    var src = $('.dish[data-id="' + o.id + '"] img');
     place(o, $("#order"), $("#order-l"), function (ord) {
-      $("#opt-repeat").checked = false; closeSheet(); show("ly");
+      $("#opt-repeat").checked = false; closeSheet(); flyTo(src);
+      setTimeout(function () { show("ly"); }, reduce ? 0 : 780);
       toast("Đã đặt ly số " + ord.n + ". Lấy lúc " + hm(ord.t) + " ở kệ vàng.");
     });
+  });
+
+
+  /* ================= hiệu ứng phản hồi */
+  function flyTo(fromImg) {
+    if (reduce || !fromImg) return;
+    var tab = $$('.tab[data-tab="ly"]').filter(function (t) { return t.offsetParent; })[0]; if (!tab) return;
+    var a = fromImg.getBoundingClientRect(), b = tab.getBoundingClientRect();
+    if (!a.width) return;
+    var f = document.createElement("img"); f.className = "flyer"; f.src = fromImg.currentSrc || fromImg.src; f.alt = "";
+    var w = Math.min(a.width, 150), h = w * 1.2;
+    f.style.cssText = "left:" + (a.left + a.width / 2 - w / 2) + "px;top:" + (a.top + a.height / 2 - h / 2) + "px;width:" + w + "px;height:" + h + "px";
+    document.body.appendChild(f);
+    var dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
+    f.animate([{ transform: "translate(0,0) scale(1)" }, { transform: "translate(" + dx * .5 + "px," + (dy * .5 - 120) + "px) scale(.55) rotate(-8deg)", offset: .55 }, { transform: "translate(" + dx + "px," + dy + "px) scale(.12) rotate(-14deg)", opacity: .3 }], { duration: 750, easing: "cubic-bezier(.5,0,.3,1)" }).onfinish = function () {
+      f.remove(); $$("[data-badge]").forEach(function (x) { x.classList.remove("pop"); void x.offsetWidth; x.classList.add("pop"); });
+    };
+  }
+  document.addEventListener("pointerdown", function (e) {
+    var b = e.target.closest(".btn, .fav__go"); if (!b || reduce) return;
+    var r = b.getBoundingClientRect(), d = Math.max(r.width, r.height), sp = document.createElement("span");
+    sp.className = "ripple"; sp.style.cssText = "width:" + d + "px;height:" + d + "px;left:" + (e.clientX - r.left - d / 2) + "px;top:" + (e.clientY - r.top - d / 2) + "px";
+    b.appendChild(sp); setTimeout(function () { sp.remove(); }, 600);
   });
 
   /* ================= ly quen */
@@ -693,7 +774,9 @@ p { margin: 0; }
   $("#fav").addEventListener("click", function (e) {
     var b = e.target.closest("[data-fav]"); if (!b) return;
     var f = favs[+b.dataset.fav];
+    var im = b.parentNode.querySelector("img");
     place({ id: f.id, size: f.size, ice: f.ice, sweet: f.sweet, slot: "now", name: DB.get("name", ""), pay: "Tại quầy" }, b, b.lastChild, function (ord) {
+      flyTo(im);
       toast("Đã đặt " + byId(f.id).name + ", ly số " + ord.n + ". Lấy lúc " + hm(ord.t) + ".");
     });
   });
@@ -792,6 +875,7 @@ p { margin: 0; }
     $$("tr", body).forEach(function (tr) { if (!keep[tr.dataset.n]) tr.remove(); });
     var wait = all.filter(function (o) { return stateOf(o, now).s !== "ready"; }).length, open = isOpen(now);
     $("#live").dataset.open = open ? "yes" : "no";
+    var sw = $("#st-wait"); if (sw) sw.textContent = wait ? "Đang chờ " + wait + " ly" : "Không ai chờ";
     $("#live-t").textContent = open ? "Đang mở, chờ " + wait + " ly" : "Đang đóng, đặt thử được";
   }
 

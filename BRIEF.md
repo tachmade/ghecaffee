@@ -17,15 +17,22 @@ phải là công cụ tiện, không phải nơi trình diễn. Bản 1 vẫn n�
   Unbounded chỉ cho logo và số ly, Mulish cho mọi thứ còn lại; không eyebrow viết HOA, không hiệu ứng trang trí.
 - **scroll-craft:** không dùng cho trang này.
 
-## Màu
+## Màu (bản 3: hướng "Cà phê sữa", người dùng chọn trong 3 hướng thử)
 | Vai trò | Hex |
 |---|---|
-| Nền (đá sảnh) | #EEF1F4 |
-| Bề mặt | #FFFFFF |
-| Chữ | #18212C |
-| Chữ phụ | #5A6472 |
-| Hành động (ultramarine dịu) | #2A44D4 |
-| Sẵn sàng lấy | #FFD84D |
+| Nền (màu sữa) | #EDE5DA |
+| Bề mặt | #FFFDFA |
+| Chữ (nâu cà phê đậm) | #2A1B12 |
+| Chữ phụ | #6E5A4B |
+| Hành động (nâu cà phê) | #6B3E22 |
+| Sẵn sàng lấy (kệ vàng) | #FFD84D |
+
+## Nền và hiệu ứng (bản 3)
+- Nền "nắng sớm qua vách kính sảnh": quầng nắng trôi chậm, vệt nắng chéo mờ, hạt giấy, chữ "Ghé" viền mờ ở góc.
+- Dải mở đầu tab Đặt ly: ảnh barista rót latte, hơi nước bốc lên.
+- Hiệu ứng chỉ phản hồi thao tác: thẻ món hiện lần lượt khi mở, ảnh phóng nhẹ khi rê chuột, gợn lan khi bấm nút,
+  ảnh món bay vào tab "Ly của tôi" khi đặt xong, thanh "đang pha" có dòng chảy, phiếu "sẵn sàng" có vệt sáng.
+  Tắt hết khi bật giảm chuyển động.
 
 ## Tính năng (giả lập, lưu trong localStorage)
 1. Đặt ly: lưới ảnh món lớn; chọn món mở bảng tuỳ chỉnh (bottom sheet trên mobile, cột cố định bên phải trên desktop).
