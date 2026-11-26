@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ghé: cà phê 90 giây ở sảnh B</title>
+<meta name="description" content="Kiosk cà phê mang đi ở sảnh tòa văn phòng Quận 1. Sáu món, đặt trong ba chạm, ly sẵn sàng sau 90 giây.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://images.unsplash.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800;900&family=Mulish:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="scrollcraft.css">
+<style>
+:root {
+  --blue: #1636FF; --white: #FFFFFF; --black: #000000; --yellow: #FFE14D;
+  --blue-deep: #0E26C4;
+  --sc-canvas: var(--blue); --sc-surface: var(--blue-deep);
+  --sc-ink: var(--white); --sc-ink-soft: #C9D2FF;
+  --sc-accent: var(--yellow); --sc-accent-ink: var(--black);
+  --sc-font-display: "Unbounded", system-ui, sans-serif;
+  --sc-font-text: "Mulish", system-ui, sans-serif;
+  --gut: clamp(16px, 3vw, 44px);
+  --ease: cubic-bezier(.2,.8,.2,1);
+}
+* { box-sizing: border-box; }
+html { background: var(--blue); }
+body { margin: 0; background: var(--blue); color: var(--white); font-family: var(--sc-font-text); font-size: 1.0625rem; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+.d { font-family: var(--sc-font-display); }
+.tn { font-variant-numeric: tabular-nums; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------------- dải giờ cố định (nav) */
+.rail { position: fixed; z-index: 40; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px var(--gut); font-weight: 800; font-size: .95rem; pointer-events: none; }
+.rail > * { pointer-events: auto; }
+.rail__logo { font-family: var(--sc-font-display); font-weight: 900; font-size: 1.15rem; letter-spacing: -.02em; text-decoration: none; opacity: 0; transition: opacity .3s; }
+body.past-hero .rail__logo { opacity: 1; }
+.rail__now { display: flex; gap: 14px; align-items: baseline; }
+.rail__now b { font-family: var(--sc-font-display); font-weight: 600; font-size: 1.05rem; }
+.rail__open { padding: 3px 10px; border: 2px solid currentColor; border-radius: 99px; font-size: .8rem; }
+.rail__open[data-open="no"] { opacity: .7; }
+
+/* ---------------- HERO */
+.hero { background: var(--blue); }
+.hero__stage { overflow: hidden; height: 100svh; }
+.hero__gh, .hero__e { position: absolute; margin: 0; font-family: var(--sc-font-display); font-weight: 900; line-height: .78; letter-spacing: -.045em; color: var(--white); will-change: transform; user-select: none; }
+.hero__gh { left: 2.2vw; top: 13vh; font-size: 31vw; z-index: 1; }
+.hero__e { left: 50.5vw; top: 13vh; font-size: 31vw; z-index: 3; }
+.hero__photo { position: absolute; z-index: 2; right: 5vw; top: 9vh; width: 27vw; height: 74vh; margin: 0; border-radius: 999px 999px 18px 18px; overflow: hidden; background: #d9d9d9; will-change: transform; box-shadow: 0 40px 80px -30px rgba(0,0,30,.55); }
+.hero__photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.hero__copy { position: absolute; z-index: 4; left: var(--gut); bottom: 6vh; max-width: 36rem; will-change: transform, opacity; }
+.hero__copy p { margin: 0 0 18px; font-size: clamp(1.15rem, 1rem + .8vw, 1.7rem); font-weight: 600; line-height: 1.3; text-wrap: balance; }
+.hero__acts { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.btn { appearance: none; border: 0; cursor: pointer; font: 800 1rem/1 var(--sc-font-text); min-height: 52px; padding: 0 26px; border-radius: 99px; background: var(--white); color: var(--blue); text-decoration: none; display: inline-flex; align-items: center; gap: 10px; transition: transform .15s var(--ease), background .2s; }
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: translateY(1px); }
+.btn--ghost { background: transparent; color: var(--white); box-shadow: inset 0 0 0 2px var(--white); }
+.btn--usual[hidden] { display: none; }
+.hero__count { position: absolute; z-index: 4; right: var(--gut); bottom: 6vh; text-align: right; font-weight: 800; will-change: opacity; }
+.hero__count b { display: block; font-family: var(--sc-font-display); font-size: clamp(2.4rem, 5vw, 4.6rem); line-height: 1; letter-spacing: -.03em; }
+.hero__end { position: absolute; z-index: 5; inset: 0; display: grid; place-content: center; text-align: center; opacity: 0; pointer-events: none; }
+.hero__end p { margin: 0; font-family: var(--sc-font-display); font-weight: 800; font-size: clamp(2rem, 7vw, 7rem); line-height: .95; letter-spacing: -.04em; }
+
+/* ---------------- THỰC ĐƠN */
+.menu { position: relative; padding: 18vh var(--gut) 8vh; display: grid; grid-template-columns: minmax(0, 1fr) 30vw; gap: 4vw; }
+.step { display: flex; gap: 18px; align-items: baseline; margin: 0 0 3vh; font-weight: 800; font-size: 1rem; }
+.step b { font-family: var(--sc-font-display); font-size: 1rem; width: 2.2em; height: 2.2em; display: inline-grid; place-items: center; border-radius: 50%; background: var(--white); color: var(--blue); flex: none; }
+.step span { color: var(--sc-ink-soft); font-weight: 600; }
+.menu h2, .opts h2 { margin: 0 0 4vh; font-family: var(--sc-font-display); font-weight: 800; font-size: clamp(2rem, 4.6vw, 4.4rem); letter-spacing: -.035em; line-height: 1; }
+.items { list-style: none; margin: 0; padding: 0; border-top: 3px solid var(--white); }
+.item { border-bottom: 3px solid var(--white); perspective: 900px; }
+.item button { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 8px 20px; padding: 2.2vh 14px; transform-origin: 50% 50%; transition: background .22s, color .22s; }
+.item__name { font-family: var(--sc-font-display); font-weight: 800; font-size: clamp(2rem, 6.6vw, 6.6rem); line-height: .95; letter-spacing: -.045em; }
+.item__meta { text-align: right; font-weight: 800; font-size: clamp(1rem, .9rem + .5vw, 1.4rem); }
+.item__meta small { display: block; font-weight: 600; font-size: .78em; color: var(--sc-ink-soft); }
+.item__note { grid-column: 1 / -1; font-size: 1rem; color: var(--sc-ink-soft); font-weight: 600; }
+.item button:hover { background: var(--blue-deep); }
+.item button:focus-visible { outline-offset: -6px; }
+.item[aria-current="true"] button, .item button[aria-pressed="true"] { background: var(--white); color: var(--blue); }
+.item button[aria-pressed="true"] small, .item button[aria-pressed="true"] .item__note { color: var(--blue-deep); }
+.item button.flip { animation: flip .42s var(--ease); }
+@keyframes flip { 0% { transform: rotateX(0); } 45% { transform: rotateX(88deg); } 55% { transform: rotateX(-88deg); } 100% { transform: rotateX(0); } }
+.frame { position: sticky; top: 14vh; align-self: start; margin: 0; }
+.frame__img { position: relative; aspect-ratio: 3 / 4; border-radius: 999px 999px 0 0; overflow: hidden; background: var(--blue-deep); }
+.frame__img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.08); transition: opacity .45s, transform .9s var(--ease); }
+.frame__img img.on { opacity: 1; transform: scale(1); }
+.frame figcaption { display: flex; justify-content: space-between; gap: 12px; padding: 14px 0 0; border-top: 3px solid var(--white); margin-top: 14px; font-weight: 800; }
+.frame figcaption span:last-child { color: var(--sc-ink-soft); font-weight: 600; text-align: right; }
+
+/* ---------------- TUỲ CHỌN */
+.opts { padding: 6vh var(--gut) 20vh; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4vw; }
+.opts__head { grid-column: 1 / -1; }
+.opt h3 { margin: 0 0 16px; font-weight: 800; font-size: 1.05rem; }
+.opt h3 span { color: var(--sc-ink-soft); font-weight: 600; }
+.seg { display: flex; flex-direction: column; border-top: 3px solid var(--white); }
+.seg label { position: relative; cursor: pointer; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 14px 12px; border-bottom: 3px solid var(--white); font-family: var(--sc-font-display); font-weight: 800; font-size: clamp(1.5rem, 2.8vw, 2.6rem); letter-spacing: -.03em; line-height: 1; transition: background .2s, color .2s; }
+.seg label small { font-family: var(--sc-font-text); font-size: .95rem; letter-spacing: 0; font-weight: 600; color: var(--sc-ink-soft); }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg label:hover { background: var(--blue-deep); }
+.seg label:has(input:checked) { background: var(--white); color: var(--blue); }
+.seg label:has(input:checked) small { color: var(--blue-deep); }
+.seg label:has(input:focus-visible) { outline: 3px solid var(--yellow); outline-offset: -3px; }
+.ice { display: flex; gap: 14px; align-items: center; margin-top: 18px; color: var(--sc-ink-soft); font-weight: 600; font-size: .95rem; }
+.ice img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; flex: none; }
+.seg[data-off] label:not(.keep) { opacity: .35; pointer-events: none; }
+
+/* ---------------- THANH ĐẶT (sticky đáy) */
+.bar { position: fixed; z-index: 50; left: 50%; bottom: 14px; transform: translate(-50%, 140%); width: min(760px, calc(100% - 24px)); display: flex; align-items: center; gap: 16px; padding: 10px 10px 10px 22px; border-radius: 99px; background: var(--white); color: var(--blue); box-shadow: 0 24px 60px -20px rgba(0,0,40,.6); transition: transform .45s var(--ease), background .3s, color .3s; }
+.bar.show { transform: translate(-50%, 0); }
+.bar__sum { flex: 1; min-width: 0; font-weight: 800; line-height: 1.25; }
+.bar__sum small { display: block; font-weight: 600; color: #3b4fd6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar .btn { background: var(--blue); color: var(--white); flex: none; }
+.bar .btn[aria-busy="true"] { pointer-events: none; }
+.spin { width: 18px; height: 18px; border-radius: 50%; border: 3px solid rgba(255,255,255,.35); border-top-color: #fff; animation: rot .7s linear infinite; display: none; }
+.btn[aria-busy="true"] .spin { display: block; }
+@keyframes rot { to { transform: rotate(360deg); } }
+.bar[data-state="done"] { background: var(--yellow); color: var(--black); }
+.bar[data-state="done"] small { color: #333; }
+.bar[data-state="done"] .btn { background: var(--black); }
+
+/* ---------------- 90 GIÂY (peak) */
+.ninety__stage { height: 100svh; overflow: hidden; background: var(--blue); color: var(--white); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 34rem); align-items: center; gap: 3vw; padding: 0 var(--gut); }
+.ninety__big { position: relative; margin: 0; font-family: var(--sc-font-display); font-weight: 900; font-size: min(36vw, 62vh); line-height: .8; letter-spacing: -.06em; color: transparent; -webkit-background-clip: text; background-clip: text; background-image: url("https://images.unsplash.com/photo-1609050471053-8636409f9f5b?auto=format&fit=crop&w=1600&q=70"); background-size: 130% auto; background-position: 50% 0%; -webkit-text-stroke: 0; }
+.ninety__big::after { content: attr(data-n); position: absolute; inset: 0; color: transparent; -webkit-text-stroke: 2px rgba(255,255,255,.55); pointer-events: none; }
+.ninety__unit { display: block; margin-top: 2vh; font-family: var(--sc-font-display); font-weight: 600; font-size: clamp(1.1rem, 2vw, 1.9rem); letter-spacing: -.02em; }
+.steps { list-style: none; margin: 0; padding: 0; border-top: 3px solid currentColor; }
+.steps li { display: grid; grid-template-columns: 4.2rem minmax(0,1fr); gap: 14px; align-items: baseline; padding: 12px 0; border-bottom: 3px solid currentColor; font-weight: 800; font-size: clamp(1rem, .9rem + .6vw, 1.45rem); opacity: .32; transition: opacity .25s; }
+.steps li b { font-family: var(--sc-font-display); font-weight: 600; }
+.steps li span small { display: block; font-weight: 600; font-size: .72em; opacity: .8; }
+.steps li.on { opacity: 1; }
+.steps li.now { opacity: 1; }
+.steps li.now b::before { content: ""; display: inline-block; width: .55em; height: .55em; border-radius: 50%; background: currentColor; margin-right: 8px; vertical-align: .1em; animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.ninety__head { position: absolute; top: 9vh; left: var(--gut); right: var(--gut); margin: 0; display: flex; justify-content: space-between; gap: 20px; font-weight: 800; font-size: clamp(1rem, .9rem + .5vw, 1.35rem); }
+.ninety__ready { position: absolute; inset: 0; display: grid; align-content: center; padding: 0 var(--gut); background: var(--yellow); color: var(--black); clip-path: circle(0% at 70% 60%); pointer-events: none; }
+.ninety__ready p { margin: 0; font-family: var(--sc-font-display); font-weight: 900; font-size: clamp(2.6rem, 10vw, 10rem); line-height: .9; letter-spacing: -.05em; max-width: 12ch; }
+.ninety__ready span { display: block; margin-top: 3vh; font-weight: 800; font-size: clamp(1.05rem, 1vw + .8rem, 1.5rem); max-width: 34rem; }
+.ninety__ready img { position: absolute; right: 6vw; bottom: 0; width: min(28vw, 360px); height: 78vh; object-fit: cover; border-radius: 999px 999px 0 0; }
+
+/* ---------------- BẢNG LY (signature) */
+.board { padding: 16vh var(--gut) 12vh; display: grid; grid-template-columns: minmax(0, 1fr) 28vw; gap: 4vw; align-items: start; }
+.board h2 { margin: 0 0 1.2vh; font-family: var(--sc-font-display); font-weight: 800; font-size: clamp(2rem, 4.6vw, 4.4rem); letter-spacing: -.035em; line-height: 1; }
+.board__lede { margin: 0 0 5vh; max-width: 40rem; color: var(--sc-ink-soft); font-weight: 600; }
+.tbl { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.tbl th { text-align: left; font-weight: 600; font-size: .9rem; color: var(--sc-ink-soft); padding: 0 12px 10px; border-bottom: 3px solid var(--white); }
+.tbl td { padding: 14px 12px; border-bottom: 2px solid rgba(255,255,255,.35); font-weight: 800; font-size: clamp(1rem, .85rem + .7vw, 1.5rem); vertical-align: middle; transition: background .4s, color .4s; }
+.tbl td:first-child, .tbl td:nth-child(3) { font-family: var(--sc-font-display); font-weight: 600; letter-spacing: -.02em; }
+.tbl tr[data-s="brew"] td { background: var(--black); color: var(--white); }
+.tbl tr[data-s="ready"] td { background: var(--yellow); color: var(--black); }
+.tbl tr.mine td:first-child::after { content: "của bạn"; display: inline-block; margin-left: 10px; padding: 2px 8px; border-radius: 99px; background: currentColor; font: 800 .72rem/1.4 var(--sc-font-text); vertical-align: .25em; }
+.tbl tr.mine td:first-child::after { background: none; box-shadow: inset 0 0 0 2px currentColor; }
+.ch { display: inline-block; min-width: .62em; text-align: center; }
+.ch.f { animation: flapc .16s linear; }
+@keyframes flapc { 0% { transform: scaleY(1); } 50% { transform: scaleY(.1); } 100% { transform: scaleY(1); } }
+.tbl .st { white-space: nowrap; }
+.board__empty { margin: 18px 0 0; font-weight: 600; color: var(--sc-ink-soft); }
+.board__empty a { font-weight: 800; color: var(--white); }
+.where { margin: 0; position: sticky; top: 14vh; }
+.where img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 0 0 999px 999px; }
+.where figcaption { margin-top: 14px; padding-top: 14px; border-top: 3px solid var(--white); font-weight: 800; }
+.where figcaption span { display: block; color: var(--sc-ink-soft); font-weight: 600; }
+.mycount { margin: 5vh 0 0; display: none; align-items: baseline; gap: 20px; flex-wrap: wrap; }
+.mycount.on { display: flex; }
+.mycount b { font-family: var(--sc-font-display); font-weight: 900; font-size: clamp(4rem, 14vw, 13rem); line-height: .85; letter-spacing: -.06em; }
+.mycount span { font-weight: 800; font-size: clamp(1.1rem, 1vw + .8rem, 1.6rem); max-width: 18rem; }
+
+/* ---------------- dòng cuối */
+.end { padding: 10vh var(--gut) 140px; font-size: .8rem; font-weight: 600; color: var(--sc-ink-soft); display: flex; flex-wrap: wrap; gap: 6px 26px; }
+.end a { color: var(--white); text-underline-offset: 3px; }
+.end details { flex-basis: 100%; margin-top: 10px; }
+.end summary { cursor: pointer; }
+.end ul { margin: 8px 0 0; padding-left: 18px; }
+
+/* ---------------- responsive */
+@media (max-width: 900px) {
+  .hero__gh { font-size: 46vw; left: 1vw; top: 12vh; }
+  .hero__e { font-size: 46vw; left: 48vw; top: calc(12vh + 41vw); }
+  .hero__photo { right: auto; left: 6vw; top: calc(12vh + 36vw); width: 44vw; height: min(44vh, 62vw); }
+  .hero__copy { bottom: 4vh; right: var(--gut); }
+  .hero__copy p { font-size: 1.15rem; }
+  .hero__count { display: none; }
+  .menu, .board { grid-template-columns: 1fr; }
+  .frame { display: none; }
+  .item__name { font-size: clamp(1.8rem, 9.5vw, 3rem); }
+  .opts { grid-template-columns: 1fr; gap: 6vh; }
+  .ninety__stage { grid-template-columns: 1fr; align-content: center; gap: 4vh; }
+  .ninety__big { font-size: 58vw; }
+  .ninety__head { top: 64px; }
+  .steps li { padding: 8px 0; font-size: 1rem; }
+  .steps li span small { display: none; }
+  .ninety__ready img { width: 40vw; height: 40vh; right: var(--gut); }
+  .where { position: static; }
+  .where img { aspect-ratio: 16 / 10; }
+  .tbl th:nth-child(3), .tbl td:nth-child(3), .tbl th:nth-child(4), .tbl td:nth-child(4) { display: none; }
+  .tbl td { font-size: 1rem; padding: 12px 8px; white-space: nowrap; }
+  .tbl td:nth-child(2) { font-size: .9rem; }
+  .tbl .st { white-space: normal; font-size: .9rem; }
+  .tbl tr.mine td:first-child::after { display: none; }
+  .bar { padding-left: 18px; }
+  .bar .btn { padding: 0 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .item button.flip, .ch.f { animation: none; }
+  .frame__img img { transition: opacity .2s; transform: none; }
+}
+</style>
+</head>
+<body>
+<a class="vh" href="#thuc-don">Bỏ qua, đến thực đơn</a>
+
+<div class="rail" aria-label="Giờ hiện tại">
+  <a class="rail__logo" href="#top">GHÉ</a>
+  <p class="rail__now" style="margin:0"><span class="rail__open" id="open-state" data-open="yes">Đang mở</span><b class="tn" id="clock">07:45</b></p>
+</div>
+
+<main>
+  <!-- ================================================================ HERO -->
+  <section class="hero" id="top" data-sc-act="pin" data-sc-span="1.2" aria-labelledby="h1">
+    <div data-sc-stage class="hero__stage">
+      <h1 id="h1" class="vh">Ghé, kiosk cà phê 90 giây</h1>
+      <p class="hero__gh" id="gh" aria-hidden="true">GH</p>
+      <figure class="hero__photo" id="cup">
+        <img alt="Một bàn tay cầm ly cà phê giấy trắng có nắp"
+             src="https://images.unsplash.com/photo-1691256676407-785f84a30cff?auto=format&fit=crop&w=900&q=72"
+             srcset="https://images.unsplash.com/photo-1691256676407-785f84a30cff?auto=format&fit=crop&w=500&q=70 500w,
+                     https://images.unsplash.com/photo-1691256676407-785f84a30cff?auto=format&fit=crop&w=900&q=72 900w"
+             sizes="(max-width: 900px) 44vw, 27vw" width="900" height="1200" fetchpriority="high">
+      </figure>
+      <p class="hero__e" id="e" aria-hidden="true">É</p>
+      <div class="hero__copy" id="copy">
+        <p>Đặt trước khi vào thang máy. Xuống là lấy. Sáu món, ly nào cũng xong trong 90 giây.</p>
+        <div class="hero__acts">
+          <a class="btn" href="#thuc-don">Chọn món</a>
+          <button class="btn btn--ghost btn--usual" id="usual" type="button" hidden>Đặt lại ly quen</button>
+        </div>
+      </div>
+      <p class="hero__count" id="next" aria-live="off"><span>Ly kế tiếp xong lúc</span><b class="tn" id="next-t">07:47</b></p>
+      <div class="hero__end" id="hero-end" aria-hidden="true"><p>Sáu món.<br>Ba chạm.</p></div>
+    </div>
+  </section>
+
+  <!-- ============================================================ THỰC ĐƠN -->
+  <section class="menu" id="thuc-don" data-sc-act="flow" aria-labelledby="menu-h">
+    <div>
+      <p class="step"><b>1</b>Chọn một món <span>chạm vào tên món</span></p>
+      <h2 id="menu-h">Hôm nay có gì</h2>
+      <ul class="items" id="items"></ul>
+    </div>
+    <figure class="frame" aria-hidden="true">
+      <div class="frame__img" id="frame"></div>
+      <figcaption><span id="frame-name">Chạm một món</span><span id="frame-time">90 giây</span></figcaption>
+    </figure>
+  </section>
+
+  <!-- ============================================================ TUỲ CHỌN -->
+  <section class="opts" data-sc-act="flow" aria-labelledby="opts-h">
+    <div class="opts__head">
+      <p class="step"><b>2</b>Chỉnh ly <span>đã chọn sẵn kiểu phổ biến nhất</span></p>
+      <h2 id="opts-h">Đá, size, giờ lấy</h2>
+    </div>
+    <fieldset class="opt" style="border:0;margin:0;padding:0">
+      <legend class="vh">Lượng đá</legend>
+      <h3 aria-hidden="true">Đá <span id="ice-note"></span></h3>
+      <div class="seg" id="seg-ice">
+        <label class="keep"><input type="radio" name="ice" value="Không đá">Không <small>nóng</small></label>
+        <label><input type="radio" name="ice" value="Ít đá">Ít</label>
+        <label><input type="radio" name="ice" value="Vừa đá" checked>Vừa</label>
+        <label><input type="radio" name="ice" value="Nhiều đá">Nhiều</label>
+      </div>
+      <p class="ice"><img alt="" src="https://images.unsplash.com/photo-1533007716222-4b465613a984?auto=format&fit=crop&w=160&q=60" width="64" height="64" loading="lazy">Đá viên làm từ nước lọc, thay mỗi hai tiếng.</p>
+    </fieldset>
+    <fieldset class="opt" style="border:0;margin:0;padding:0">
+      <legend class="vh">Size</legend>
+      <h3 aria-hidden="true">Size</h3>
+      <div class="seg">
+        <label><input type="radio" name="size" value="S">S <small>240 ml, bớt 5k</small></label>
+        <label><input type="radio" name="size" value="M" checked>M <small>360 ml</small></label>
+        <label><input type="radio" name="size" value="L">L <small>480 ml, thêm 8k</small></label>
+      </div>
+    </fieldset>
+    <fieldset class="opt" style="border:0;margin:0;padding:0">
+      <legend class="vh">Giờ lấy</legend>
+      <h3 aria-hidden="true">Giờ lấy <span>ở sảnh B</span></h3>
+      <div class="seg" id="seg-time"></div>
+    </fieldset>
+  </section>
+
+  <!-- ============================================================ 90 GIÂY -->
+  <section class="ninety" id="chin-muoi-giay" data-sc-act="pin" data-sc-span="2.4" aria-labelledby="ninety-h">
+    <div data-sc-stage class="ninety__stage" id="ninety-stage">
+      <h2 class="ninety__head" id="ninety-h"><span>Một ly, từ lúc bạn bấm đặt</span><span id="ninety-state">Đang chờ máy</span></h2>
+      <div>
+        <p class="ninety__big tn" id="big" data-n="90" aria-hidden="true">90</p>
+        <span class="ninety__unit">giây còn lại</span>
+      </div>
+      <ol class="steps" id="steps">
+        <li data-at="0"><b class="tn">0:00</b><span>Nhận đơn<small>Phiếu in ra ở quầy, tên bạn ghi lên ly</small></span></li>
+        <li data-at="6"><b class="tn">0:06</b><span>Xay 18 gram<small>Hạt rang trong tuần, xay theo từng ly</small></span></li>
+        <li data-at="14"><b class="tn">0:14</b><span>Nén và chiết<small>27 giây cho một shot đôi</small></span></li>
+        <li data-at="41"><b class="tn">0:41</b><span>Sữa hoặc đá<small>Đánh sữa song song với lúc chiết</small></span></li>
+        <li data-at="70"><b class="tn">1:10</b><span>Rót và đóng nắp<small>Nắp có lỗ thông, không tràn trong thang máy</small></span></li>
+        <li data-at="84"><b class="tn">1:24</b><span>Đặt lên kệ vàng<small>Ly được xếp theo giờ lấy</small></span></li>
+      </ol>
+      <div class="ninety__ready" id="ready" aria-hidden="true">
+        <p>Ly của bạn sẵn sàng.</p>
+        <span>Kệ vàng, sảnh B. Tên bạn viết trên nắp. Không cần xếp hàng.</span>
+        <img alt="" src="https://images.unsplash.com/photo-1691256676407-785f84a30cff?auto=format&fit=crop&w=700&q=70" width="700" height="1000" loading="lazy">
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ BẢNG LY -->
+  <section class="board" id="bang-ly" data-sc-act="flow" aria-labelledby="board-h">
+    <div>
+      <p class="step"><b>3</b>Lấy ly <span>xem ly của bạn đến đâu</span></p>
+      <h2 id="board-h">Bảng ly</h2>
+      <p class="board__lede">Như bảng giờ tàu: xanh là đang chờ, đen là đang pha, vàng là đã lên kệ. Ly của bạn sẽ lật vào đây sau khi đặt.</p>
+      <table class="tbl" aria-describedby="board-h">
+        <thead><tr><th scope="col">Số</th><th scope="col">Ly</th><th scope="col">Lấy lúc</th><th scope="col">Tên</th><th scope="col">Trạng thái</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p class="board__empty" id="board-empty">Bạn chưa đặt ly nào. <a href="#thuc-don">Chọn một món</a></p>
+      <div class="mycount" id="mycount" aria-live="polite"><b class="tn" id="my-left">1:30</b><span id="my-msg">nữa là ly của bạn lên kệ vàng.</span></div>
+    </div>
+    <figure class="where">
+      <img alt="Sảnh một tòa văn phòng với dãy thang máy và quầy lễ tân" loading="lazy"
+           src="https://images.unsplash.com/photo-1758448721149-aa0ce8e1b2c9?auto=format&fit=crop&w=900&q=70" width="900" height="1125">
+      <figcaption>Sảnh B, cạnh thang máy số 3<span>Kiosk rộng 4m². Kệ vàng ở bên trái quầy.</span></figcaption>
+    </figure>
+  </section>
+
+  <footer class="end">
+    <span>Ghé mở 6:30 đến 10:30, thứ Hai đến thứ Sáu</span>
+    <span>Sảnh B, 42 Lê Thánh Tôn, Quận 1</span>
+    <a href="#thuc-don">Đặt một ly</a>
+    <span>Ghé là quán hư cấu, đơn đặt trên trang này không được gửi đi.</span>
+    <details>
+      <summary>Ảnh (Unsplash License)</summary>
+      <ul>
+        <li>Ly giấy trên tay: personalgraphic.com</li>
+        <li>Espresso chảy: Nathan Dumlao</li>
+        <li>Sảnh thang máy: Aalo Lens</li>
+        <li>Đá rơi vào ly: Kaffee Meister</li>
+        <li>Rót sữa vào cà phê đá: Empreinte</li>
+        <li>Ca đánh sữa: Enis Yavuz</li>
+      </ul>
+    </details>
+  </footer>
+</main>
+
+<div class="bar" id="bar" role="region" aria-label="Ly đang chọn">
+  <p class="bar__sum" style="margin:0"><span id="bar-main">Bạc xỉu</span><small id="bar-sub">Vừa đá, M, lấy ngay</small></p>
+  <button class="btn" id="order" type="button"><span class="spin" aria-hidden="true"></span><span id="order-l">Đặt ly này</span></button>
+</div>
+<p class="vh" id="live" aria-live="assertive"></p>
+
+<script src="scrollcraft.js"></script>
+<script>
+ScrollCraft.mount(document.body);
+(function () {
+  var reduce = ScrollCraft.reduce;
+  var U = function (id, w) { return "https://images.unsplash.com/photo-" + id + "?auto=format&fit=crop&w=" + (w || 900) + "&q=70"; };
+  var IMG = { cup: "1691256676407-785f84a30cff", esp: "1609050471053-8636409f9f5b", ice: "1533007716222-4b465613a984", milk: "1562447457-579fc34967fb", pitcher: "1599579089328-852ca6423ef0" };
+  var MENU = [
+    { id: "den", name: "Đen đá", price: 29, sec: 60, img: "ice", note: "Robusta Cầu Đất, pha phin nhanh bằng máy", hot: false },
+    { id: "bac", name: "Bạc xỉu", price: 35, sec: 75, img: "milk", note: "Nhiều sữa, ít cà phê, món bán chạy nhất", hot: false },
+    { id: "esp", name: "Espresso", price: 32, sec: 45, img: "esp", note: "Shot đôi, uống trong thang máy là vừa", hot: true },
+    { id: "lat", name: "Latte", price: 45, sec: 90, img: "pitcher", note: "Sữa đánh mịn, nóng hoặc đá", hot: true },
+    { id: "muoi", name: "Cà phê muối", price: 39, sec: 80, img: "cup", note: "Kem muối đánh sẵn mỗi sáng", hot: false },
+    { id: "cold", name: "Cold brew", price: 49, sec: 30, img: "ice", note: "Ủ 18 tiếng, rót là xong", hot: false }
+  ];
+  var $ = function (s) { return document.querySelector(s); };
+  var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+  var hm = function (d) { return pad(d.getHours()) + ":" + pad(d.getMinutes()); };
+  var clamp = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
+  var ease = function (t) { return 1 - Math.pow(1 - t, 3); };
+  var store = { get: function (k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+
+  /* ---------- đồng hồ và giờ mở cửa */
+  function tickClock() {
+    var n = new Date(); $("#clock").textContent = hm(n);
+    var m = n.getHours() * 60 + n.getMinutes(), d = n.getDay(), open = d > 0 && d < 6 && m >= 390 && m < 630;
+    var os = $("#open-state"); os.dataset.open = open ? "yes" : "no"; os.textContent = open ? "Đang mở" : "Đang đóng";
+    $("#next-t").textContent = hm(new Date(n.getTime() + 90000));
+  }
+  tickClock(); setInterval(tickClock, 5000);
+
+  /* ---------- thực đơn */
+  var state = { item: MENU[1], ice: "Vừa đá", size: "M", slot: 0 };
+  var ul = $("#items"), frame = $("#frame");
+  MENU.forEach(function (m, i) {
+    var li = document.createElement("li"); li.className = "item";
+    li.innerHTML = '<button type="button" aria-pressed="false" data-i="' + i + '"><span class="item__name">' + m.name + '</span><span class="item__meta tn">' + m.price + 'k<small>' + m.sec + ' giây</small></span><span class="item__note">' + m.note + '</span></button>';
+    ul.appendChild(li);
+  });
+  Object.keys(IMG).forEach(function (k) {
+    var im = new Image(); im.alt = ""; im.loading = "lazy"; im.dataset.k = k; im.src = U(IMG[k], 800); frame.appendChild(im);
+  });
+  function pick(i, user) {
+    state.item = MENU[i];
+    ul.querySelectorAll("button").forEach(function (b, j) {
+      var on = j === i; b.setAttribute("aria-pressed", on);
+      if (on && user && !reduce) { b.classList.remove("flip"); void b.offsetWidth; b.classList.add("flip"); }
+    });
+    frame.querySelectorAll("img").forEach(function (im) { im.classList.toggle("on", im.dataset.k === state.item.img); });
+    $("#frame-name").textContent = state.item.name;
+    $("#frame-time").textContent = "xong sau " + state.item.sec + " giây";
+    // espresso nóng: không có tuỳ chọn đá
+    var seg = $("#seg-ice");
+    if (state.item.id === "esp") { seg.dataset.off = ""; seg.querySelector('input[value="Không đá"]').checked = true; state.ice = "Không đá"; $("#ice-note").textContent = "espresso luôn nóng"; }
+    else { delete seg.dataset.off; $("#ice-note").textContent = ""; }
+    updateBar(user);
+  }
+  ul.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) pick(+b.dataset.i, true); });
+
+  /* ---------- giờ lấy: tính từ giờ thật */
+  function slots() {
+    var now = Date.now(), out = [{ t: now + 90000, label: "Ngay", sub: "90 giây" }];
+    var base = new Date(now); base.setSeconds(0, 0);
+    var m = base.getMinutes(); base.setMinutes(m + (5 - m % 5) + 5);
+    for (var k = 0; k < 3; k++) { var t = base.getTime() + k * 5 * 60000; out.push({ t: t, label: hm(new Date(t)), sub: Math.round((t - now) / 60000) + " phút nữa" }); }
+    return out;
+  }
+  var SL = slots();
+  $("#seg-time").innerHTML = SL.map(function (s, i) { return '<label><input type="radio" name="slot" value="' + i + '"' + (i === 0 ? " checked" : "") + '>' + s.label + ' <small>' + s.sub + '</small></label>'; }).join("");
+  document.querySelector(".opts").addEventListener("change", function (e) {
+    var t = e.target; if (t.name === "ice") state.ice = t.value; if (t.name === "size") state.size = t.value; if (t.name === "slot") state.slot = +t.value; updateBar(true);
+  });
+
+  /* ---------- thanh đặt */
+  var bar = $("#bar"), orderBtn = $("#order"), touched = false;
+  function price() { return state.item.price + (state.size === "S" ? -5 : state.size === "L" ? 8 : 0); }
+  function updateBar(user) {
+    if (user) touched = true;
+    if (bar.dataset.state === "done" && user) { bar.dataset.state = ""; $("#order-l").textContent = "Đặt ly này"; }
+    $("#bar-main").textContent = state.item.name + ", " + price() + "k";
+    var s = SL[state.slot];
+    $("#bar-sub").textContent = state.ice + ", " + state.size + ", " + (state.slot === 0 ? "lấy ngay" : "lấy lúc " + s.label);
+    bar.classList.toggle("show", touched || window.scrollY > innerHeight * 1.2);
+  }
+  addEventListener("scroll", function () { if (!bar.classList.contains("show") && window.scrollY > innerHeight * 1.2) bar.classList.add("show"); }, { passive: true });
+
+  /* ---------- bảng ly (signature) */
+  var rows = $("#rows"), seq = 40 + (new Date().getMinutes() % 9);
+  var NAMES = ["Hưng", "Vy", "Thảo", "Nam", "Linh", "Quân", "Mai"];
+  var board = [];
+  function addRow(o) {
+    var tr = document.createElement("tr");
+    tr.innerHTML = "<td></td><td></td><td></td><td></td><td class='st'></td>";
+    if (o.mine) tr.className = "mine";
+    o.tr = tr; board.push(o); rows.appendChild(tr); paintRow(o, true); return o;
+  }
+  function flap(td, text, animate) {
+    if (td.dataset.v === text) return; td.dataset.v = text;
+    if (!animate || reduce) { td.textContent = text; return; }
+    td.textContent = ""; var spans = [];
+    for (var i = 0; i < text.length; i++) { var sp = document.createElement("span"); sp.className = "ch"; sp.textContent = text[i] === " " ? " " : "·"; td.appendChild(sp); spans.push(sp); }
+    var A = "ABCDEGHIKLMNOPSTUVXY0123456789";
+    spans.forEach(function (sp, i) {
+      var n = 3 + Math.floor(Math.random() * 4);
+      (function step(k) { setTimeout(function () { sp.classList.remove("f"); void sp.offsetWidth; sp.classList.add("f");
+        sp.textContent = k >= n ? (text[i] === " " ? " " : text[i]) : A[Math.floor(Math.random() * A.length)];
+        if (k < n) step(k + 1); }, 60 + i * 18); })(0);
+    });
+  }
+  function paintRow(o, anim) {
+    var left = Math.round((o.t - Date.now()) / 1000), s = left <= 0 ? "ready" : left <= o.sec ? "brew" : "wait";
+    o.tr.dataset.s = s;
+    var c = o.tr.children;
+    flap(c[0], "#" + o.n, anim); flap(c[1], o.label, anim); flap(c[2], hm(new Date(o.t)), anim); flap(c[3], o.name, anim);
+    var st = s === "ready" ? "Trên kệ vàng" : s === "brew" ? "Đang pha, còn " + left + "s" : "Chờ, pha lúc " + hm(new Date(o.t - o.sec * 1000));
+    c[4].textContent = st;
+    return { s: s, left: left };
+  }
+  function seed() {
+    var now = Date.now();
+    [[-40, 1], [30, 3], [150, 0], [420, 5]].forEach(function (x, k) {
+      var m = MENU[x[1]];
+      addRow({ n: seq++, label: m.name, t: now + x[0] * 1000, sec: m.sec, name: NAMES[k] });
+    });
+  }
+  seed();
+  setInterval(function () {
+    board.forEach(function (o) {
+      var r = paintRow(o, false);
+      if (o.mine) {
+        var l = Math.max(0, r.left);
+        $("#my-left").textContent = Math.floor(l / 60) + ":" + pad(l % 60);
+        $("#my-msg").textContent = r.s === "ready" ? "Ly của bạn đã lên kệ vàng ở sảnh B." : r.s === "brew" ? "nữa. Barista đang pha ly của bạn." : "nữa là bắt đầu pha ly của bạn.";
+        if (r.s === "ready" && !o.told) { o.told = true; $("#live").textContent = "Ly " + o.label + " đã sẵn sàng ở kệ vàng."; }
+      }
+    });
+    // ly đã lấy lâu thì rời bảng, thêm ly mới
+    if (board.length && Date.now() - board[0].t > 120000 && !board[0].mine) { board[0].tr.remove(); board.shift(); var m = MENU[Math.floor(Math.random() * 6)]; addRow({ n: seq++, label: m.name, t: Date.now() + 300000, sec: m.sec, name: NAMES[seq % NAMES.length] }); }
+  }, 1000);
+
+  /* ---------- đặt ly */
+  function place(o) {
+    orderBtn.setAttribute("aria-busy", "true"); $("#order-l").textContent = "Đang gửi";
+    setTimeout(function () {
+      orderBtn.removeAttribute("aria-busy");
+      var s = SL[o.slot] || SL[0], t = o.slot === 0 ? Date.now() + 90000 : s.t;
+      var mine = addRow({ n: seq++, label: o.name + (o.ice === "Không đá" ? "" : ", " + o.ice.toLowerCase()), t: t, sec: o.sec, name: "Bạn", mine: true });
+      rows.insertBefore(mine.tr, rows.firstChild);
+      $("#board-empty").hidden = true; $("#mycount").classList.add("on");
+      bar.dataset.state = "done"; $("#order-l").textContent = "Xem bảng ly";
+      $("#bar-main").textContent = "Đã đặt, ly số " + mine.n;
+      $("#bar-sub").textContent = "Lấy lúc " + hm(new Date(t)) + " ở kệ vàng, sảnh B";
+      $("#live").textContent = "Đã đặt " + o.name + ". Lấy lúc " + hm(new Date(t)) + ".";
+      store.set("ghe-usual", { i: MENU.indexOf(MENU.filter(function (m) { return m.name === o.name; })[0]), ice: o.ice, size: o.size });
+      showUsual();
+      document.getElementById("bang-ly").scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+    }, 1100);
+  }
+  orderBtn.addEventListener("click", function () {
+    if (bar.dataset.state === "done") { document.getElementById("bang-ly").scrollIntoView({ behavior: reduce ? "auto" : "smooth" }); return; }
+    place({ name: state.item.name, ice: state.ice, size: state.size, slot: state.slot, sec: state.item.sec });
+  });
+
+  /* ---------- ly quen: một chạm */
+  function showUsual() {
+    var u = store.get("ghe-usual"), b = $("#usual");
+    if (!u || !MENU[u.i]) return;
+    b.hidden = false; b.textContent = "Đặt lại ly quen: " + MENU[u.i].name;
+    b.onclick = function () {
+      pick(u.i, false); state.ice = u.ice; state.size = u.size; state.slot = 0;
+      document.querySelectorAll('input[name="ice"]').forEach(function (r) { r.checked = r.value === u.ice; });
+      document.querySelectorAll('input[name="size"]').forEach(function (r) { r.checked = r.value === u.size; });
+      touched = true; updateBar(false); bar.dataset.state = "";
+      place({ name: MENU[u.i].name, ice: u.ice, size: u.size, slot: 0, sec: MENU[u.i].sec });
+    };
+  }
+  pick(1, false); showUsual();
+
+  /* ---------- hero: chữ thu nhỏ nhường chỗ */
+  var hero = $("#top"), gh = $("#gh"), e = $("#e"), cup = $("#cup"), copy = $("#copy"), next = $("#next"), hend = $("#hero-end");
+  var px = 0, py = 0, tx = 0, ty = 0;
+  if (!reduce && matchMedia("(pointer: fine)").matches) addEventListener("pointermove", function (ev) { tx = ev.clientX / innerWidth - .5; ty = ev.clientY / innerHeight - .5; }, { passive: true });
+  function drawHero(p) {
+    var q = ease(clamp(p / .8)), w = innerWidth;
+    // GH và É thu nhỏ quanh cùng một gốc (mép trái chữ G), giữ nguyên chữ GHÉ, bay về vị trí logo
+    var s = 1 - .9 * q, gl = gh.offsetLeft, gt = gh.offsetTop;
+    var dx = q * (16 - gl), dy = q * (14 - gt);
+    gh.style.transformOrigin = "0 0";
+    e.style.transformOrigin = (gl - e.offsetLeft) + "px " + (gt - e.offsetTop) + "px";
+    gh.style.transform = "translate(" + (dx + px * -14 * (1 - q)) + "px," + (dy + py * -10 * (1 - q)) + "px) scale(" + s + ")";
+    e.style.transform = "translate(" + (dx + px * 22 * (1 - q)) + "px," + (dy + py * 14 * (1 - q)) + "px) scale(" + s + ")";
+    cup.style.transform = "translate(" + (px * 10) + "px," + (py * 8 + q * innerHeight * .9) + "px) rotate(" + (q * 9) + "deg)";
+    copy.style.opacity = 1 - clamp(p / .35); copy.style.transform = "translateY(" + (-p * 60) + "px)";
+    next.style.opacity = 1 - clamp(p / .35);
+    var o = clamp((p - .5) / .3); hend.style.opacity = o; gh.style.opacity = e.style.opacity = 1 - clamp((p - .7) / .15);
+    document.body.classList.toggle("past-hero", p > .6 || hero.getBoundingClientRect().bottom < 0);
+  }
+
+  /* ---------- 90 giây */
+  var act = $("#chin-muoi-giay"), stage = $("#ninety-stage"), big = $("#big"), steps = [].slice.call(document.querySelectorAll("#steps li")), ready = $("#ready"), nst = $("#ninety-state");
+  function drawNinety(p) {
+    var run = clamp((p - .06) / .74), sec = Math.round(run * 90), left = 90 - sec;
+    big.textContent = left; big.dataset.n = left;
+    big.style.backgroundPosition = "50% " + (run * 100) + "%";
+    big.style.backgroundSize = (130 + run * 40) + "% auto";
+    var brew = run > 0 && run < 1;
+    stage.style.background = brew ? "#000" : "var(--blue)";
+    nst.textContent = run <= 0 ? "Đang chờ máy" : run >= 1 ? "Xong" : "Đang pha";
+    steps.forEach(function (li, k) {
+      var at = +li.dataset.at, nx = steps[k + 1] ? +steps[k + 1].dataset.at : 91;
+      li.classList.toggle("on", sec >= at); li.classList.toggle("now", sec >= at && sec < nx && brew);
+    });
+    var r = clamp((p - .82) / .14);
+    ready.style.clipPath = "circle(" + (r * 150) + "% at 70% 60%)";
+  }
+
+  var heroP = -1, nP = -1;
+  function frame_() {
+    px += (tx - px) * .08; py += (ty - py) * .08;
+    var hr = hero.getBoundingClientRect();
+    if (hr.bottom > 0) drawHero(clamp(parseFloat(hero.style.getPropertyValue("--sc-p")) || 0));
+    else document.body.classList.add("past-hero");
+    var ar = act.getBoundingClientRect();
+    if (ar.top < innerHeight && ar.bottom > 0) { var p = clamp(parseFloat(act.style.getPropertyValue("--sc-p")) || 0); if (p !== nP) { nP = p; drawNinety(p); } }
+    requestAnimationFrame(frame_);
+  }
+  if (reduce) {
+    drawHero(0);
+    // giảm chuyển động: 90 giây hiện trạng thái tĩnh có đủ các bước
+    drawNinety(.5); big.textContent = "90"; big.dataset.n = "90"; stage.style.background = "#000";
+    steps.forEach(function (li) { li.classList.add("on"); li.classList.remove("now"); });
+    addEventListener("scroll", function () { document.body.classList.toggle("past-hero", scrollY > innerHeight * .6); }, { passive: true });
+  } else requestAnimationFrame(frame_);
+})();
+</script>
+</body>
+</html>
