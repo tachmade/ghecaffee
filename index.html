@@ -80,6 +80,24 @@ body { background: transparent; }
 @keyframes steam { 0% { transform: translateY(10px) scaleY(.6); opacity: 0; } 30% { opacity: .9; } 100% { transform: translateY(-46px) translateX(6px) scaleY(1.2); opacity: 0; } }
 @media (max-width: 719px) { .hero { grid-template-columns: 1fr; } .hero__img { height: 170px; order: -1; } .hero__img::before { background: linear-gradient(0deg, var(--hi) 0%, transparent 45%); } }
 
+
+/* ảnh dải mở đầu: tự trượt sang món khác */
+.hero__img { overflow: hidden; isolation: isolate; }
+.hero__img .slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: translateX(100%); transition: transform .9s cubic-bezier(.7,0,.2,1); }
+.hero__img .slide.on { transform: translateX(0); }
+.hero__img .slide.out { transform: translateX(-35%); filter: brightness(.7); transition: transform .9s cubic-bezier(.7,0,.2,1), filter .9s; }
+.hero__img .slide.on { animation: kb 6s linear both; }
+@keyframes kb { from { scale: 1.12; } to { scale: 1.0; } }
+.hero__tag { position: absolute; z-index: 3; right: 14px; bottom: 14px; border: 0; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 6px 6px 14px; border-radius: 99px; background: rgba(255,253,250,.94); color: var(--ink); font-weight: 800; font-size: .88rem; box-shadow: 0 6px 18px rgba(0,0,0,.18); transition: transform .3s var(--ease), opacity .3s; }
+.hero__tag b { padding: 7px 12px; border-radius: 99px; background: var(--brand); color: #fff; font-size: .8rem; }
+.hero__tag.swap { opacity: 0; transform: translateY(8px); }
+.hero__tag:hover b { background: var(--brand-ink); }
+.hero__dots { position: absolute; z-index: 3; left: 50%; top: 14px; transform: translateX(-50%); display: flex; gap: 5px; }
+.hero__dots i { width: 6px; height: 6px; border-radius: 6px; background: rgba(255,255,255,.55); transition: width .4s var(--ease), background .4s; }
+.hero__dots i.on { width: 20px; background: #fff; }
+.steam { z-index: 2; transition: opacity .6s; }
+@media (max-width: 719px) { .hero__img { height: 210px; } }
+
 /* ------------------------------------------------ hiệu ứng */
 .menu li { animation: rise .55s var(--ease) both; animation-delay: calc(var(--i, 0) * 60ms + 120ms); }
 @keyframes rise { from { opacity: 0; transform: translateY(18px) scale(.98); } }
@@ -385,7 +403,11 @@ body { background: transparent; }
             <p style="margin-top:10px">Sáu món, ly nào cũng xong trong 90 giây. Lấy ở kệ vàng cạnh thang máy số 3.</p></div>
             <p class="hero__stats"><span id="st-wait">Chờ 3 ly</span><span>Kệ vàng, sảnh B</span><span>6:30 đến 10:30</span></p>
           </div>
-          <div class="hero__img" aria-hidden="true"><img alt="" src="https://images.unsplash.com/photo-1670404161009-29548c027d06?auto=format&fit=crop&w=900&q=72" width="900" height="900"><span class="steam"><i></i><i></i><i></i></span></div>
+          <div class="hero__img" id="hero-slides">
+            <span class="steam" aria-hidden="true"><i></i><i></i><i></i></span>
+            <button class="hero__tag" id="hero-tag" type="button"><span id="hero-tag-t">Latte, 45k</span><b>Đặt món này</b></button>
+            <span class="hero__dots" id="hero-dots" aria-hidden="true"></span>
+          </div>
         </div>
         <div class="sec-h"><h2>Ly quen</h2><p>Một chạm là đặt</p></div>
         <div class="fav" id="fav"></div>
@@ -946,6 +968,37 @@ body { background: transparent; }
   })();
 
   function renderPay() { var f = freeLeft(), r = form.querySelector('input[value="Ly tặng"]'); $("#free-left").textContent = "còn " + f; if (!f && r.checked) form.querySelector('input[value="Tại quầy"]').checked = true; }
+
+
+  /* ================= ảnh dải mở đầu: đổi món mỗi 4,5 giây */
+  (function () {
+    var box = $("#hero-slides"), tag = $("#hero-tag"), dots = $("#hero-dots");
+    var list = [{ img: "1670404161009-29548c027d06", id: "lat" }].concat(MENU.filter(function (m) { return m.id !== "lat"; }).map(function (m) { return { img: m.img, id: m.id }; }));
+    var els = list.map(function (x, i) {
+      var im = new Image(); im.className = "slide" + (i === 0 ? " on" : ""); im.alt = ""; im.decoding = "async";
+      if (i > 0) im.loading = "lazy";
+      im.src = U(x.img, 900); box.insertBefore(im, box.firstChild); return im;
+    });
+    dots.innerHTML = list.map(function (_, i) { return "<i" + (i === 0 ? ' class="on"' : "") + "></i>"; }).join("");
+    var i = 0, timer = null;
+    function label(k) { var m = byId(list[k].id); $("#hero-tag-t").textContent = m.name + ", " + m.price + "k"; }
+    function go() {
+      var prev = els[i]; i = (i + 1) % els.length; var next = els[i];
+      next.classList.remove("out"); next.style.transition = "none"; next.style.transform = "translateX(100%)"; void next.offsetWidth; next.style.transition = ""; next.style.transform = "";
+      prev.classList.remove("on"); prev.classList.add("out"); next.classList.add("on");
+      setTimeout(function () { prev.classList.remove("out"); }, 950);
+      $$("i", dots).forEach(function (d, k) { d.classList.toggle("on", k === i); });
+      $(".steam", box).style.opacity = list[i].id === "lat" || list[i].id === "esp" ? "" : "0";
+      tag.classList.add("swap"); setTimeout(function () { label(i); tag.classList.remove("swap"); }, 450);
+    }
+    function start() { if (!timer && !reduce) timer = setInterval(go, 4500); }
+    function stop() { clearInterval(timer); timer = null; }
+    label(0); start();
+    box.addEventListener("pointerenter", stop); box.addEventListener("pointerleave", start);
+    tag.addEventListener("focus", stop); tag.addEventListener("blur", start);
+    document.addEventListener("visibilitychange", function () { document.hidden ? stop() : start(); });
+    tag.addEventListener("click", function () { openDish(list[i].id); });
+  })();
 
   /* ================= khởi động */
   renderFav(); renderMine(); renderBoard(); renderNotify(); renderPay();
